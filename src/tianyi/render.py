@@ -413,6 +413,18 @@ footer .meta { margin-top: 4px; opacity: .8; }
   .chip, .tomorrow-box, footer { background: #262d27; }
   .notes li { color: #d7ded6; }
 }
+@media print {
+  :root {
+    --paper: #ffffff;
+    --card: #ffffff;
+    --ink: #1d2621;
+    --muted: #5f6a62;
+    --line: #ddd6c9;
+  }
+  body { background: #fff; padding: 0; }
+  .card { max-width: none; box-shadow: none; border: 1px solid var(--line); border-radius: 0; }
+  .hero { background: #fff; }
+}
 """
 
 

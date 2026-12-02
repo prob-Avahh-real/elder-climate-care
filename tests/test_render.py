@@ -52,6 +52,7 @@ class HtmlRenderTest(unittest.TestCase):
         self.assertIn("@media (max-width: 340px)", html)
         self.assertIn("今日穿衣", html)
         self.assertIn("prefers-color-scheme: dark", html)
+        self.assertIn("@media print", html)
 
     def test_html_escapes_elder_name(self):
         plan = make_plan()
