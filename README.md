@@ -31,6 +31,13 @@ PYTHONPATH=src .venv/bin/python -m tianyi brief
 PYTHONPATH=src .venv/bin/python -m tianyi watch --dry-run
 ```
 
+寒潮路径演示（合成数据，不依赖真实天气）：
+
+```bash
+PYTHONPATH=src .venv/bin/python -m tianyi --fixture examples/cold_wave_demo.json watch --reset --dry-run
+# ⚠ 12月4日 寒潮降温：24 小时最高温从 21℃ 降到 8℃（降 13℃），最低 2℃
+```
+
 生成的微信文本卡示例：
 
 ```text
@@ -163,7 +170,7 @@ PYTHONPATH=src .venv/bin/python -m tianyi watch --reset   # 重放当前全部�
 ## 验证
 
 ```bash
-PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v   # 60 个测试
+PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v   # 61 个测试
 PYTHONPATH=src .venv/bin/python -m tianyi check --online           # 真实数据源冒烟
 PYTHONPATH=src .venv/bin/python -m tianyi card --out-dir out        # 生成 HTML 卡
 ```

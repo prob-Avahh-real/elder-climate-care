@@ -92,6 +92,19 @@ class WatchRenderTest(unittest.TestCase):
         anomaly = Anomaly("x", "小提示", "info", "2026-12-03", "无", "无")
         self.assertEqual(render_watch([(plan.elder, [anomaly])], 3), "")
 
+    def test_same_rule_across_days_is_grouped(self):
+        plan = make_plan()
+        rows = [
+            Anomaly("air_quality", "空气质量差", "danger", "2026-12-02", "PM2.5 180", "戴口罩"),
+            Anomaly("air_quality", "空气质量差", "warn", "2026-12-03", "PM2.5 100", "戴口罩"),
+            Anomaly("air_quality", "空气质量差", "warn", "2026-12-04", "PM2.5 90", "戴口罩"),
+            Anomaly("diurnal_range", "昼夜温差大", "warn", "2026-12-02", "温差 13℃", "洋葱式穿衣"),
+        ]
+        text = render_watch([(plan.elder, rows)], 3)
+        self.assertEqual(text.count("空气质量差"), 1)
+        self.assertIn("持续至 12月4日", text)
+        self.assertIn("2 项风险", text)
+
 
 if __name__ == "__main__":
     unittest.main()

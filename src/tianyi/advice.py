@@ -286,7 +286,7 @@ def tomorrow_summary(plan: AdvicePlan, settings: dict[str, Any]) -> str:
 
 def upcoming(plan: AdvicePlan, limit: int = 2) -> tuple[Anomaly, ...]:
     later = [a for a in plan.anomalies if a.date > plan.day.date]
-    later.sort(key=lambda a: (a.date, -a.severity_rank))
+    later.sort(key=lambda a: (-a.severity_rank, a.date))
     picked: list[Anomaly] = []
     seen_rules: set[str] = set()
     for anomaly in later:
