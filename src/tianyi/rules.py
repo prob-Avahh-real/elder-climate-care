@@ -35,7 +35,8 @@ def registered_rules() -> dict[str, RuleFn]:
 
 
 def threshold(settings: dict[str, Any], rule_id: str, key: str, fallback: float) -> float:
-    value = (settings.get("rules") or {}).get(rule_id, {}).get(key, fallback)
+    rule_cfg = (settings.get("rules") or {}).get(rule_id) or {}
+    value = rule_cfg.get(key, fallback)
     try:
         return float(value)
     except (TypeError, ValueError):

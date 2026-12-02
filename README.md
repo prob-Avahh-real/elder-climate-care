@@ -175,7 +175,7 @@ PYTHONPATH=src .venv/bin/python -m tianyi watch --reset   # 重放当前全部�
 ## 验证
 
 ```bash
-PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v   # 61 个测试
+PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v   # 62 个测试
 PYTHONPATH=src .venv/bin/python -m tianyi check --online           # 真实数据源冒烟
 PYTHONPATH=src .venv/bin/python -m tianyi card --out-dir out        # 生成 HTML 卡
 ```

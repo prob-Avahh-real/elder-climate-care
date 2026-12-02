@@ -106,6 +106,10 @@ class FiltersTest(unittest.TestCase):
         self.assertTrue(all(a.date <= "2026-12-04" for a in filter_horizon(anomalies, days, 3)))
         self.assertTrue(all(SEVERITY_ORDER[a.severity] >= 2 for a in filter_severity(anomalies, "warn")))
 
+    def test_null_rule_config_falls_back_to_defaults(self):
+        anomalies = analyze([make_day(tmax=36, tmin=26, pm25_max=10)], {"rules": {"heat_wave": None}}, {})
+        self.assertEqual([a.severity for a in by_rule(anomalies, "heat_wave")], ["warn"])
+
     def test_dedupes_same_rule_and_date(self):
         day = run([make_day(tmax=38, tmin=28)])
         keys = [(a.rule_id, a.date) for a in day]
