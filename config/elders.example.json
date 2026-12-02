@@ -1,0 +1,24 @@
+{
+  "settings": {
+    "timezone": "Asia/Shanghai",
+    "forecast_days": 7,
+    "horizon_days": 3,
+    "min_severity": "warn",
+    "state_retention_days": 14
+  },
+  "elders": [
+    {
+      "id": "elder-hz",
+      "name": "长辈",
+      "city": "杭州",
+      "latitude": 30.2741,
+      "longitude": 120.1551,
+      "timezone": "Asia/Shanghai",
+      "age": null,
+      "runs_cold": true,
+      "mobility": "normal",
+      "conditions": [],
+      "notes": "把 name 改成实际称呼，city/经纬度/conditions 按实际情况修改"
+    }
+  ]
+}
