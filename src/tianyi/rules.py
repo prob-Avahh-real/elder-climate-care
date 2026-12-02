@@ -92,14 +92,18 @@ def cold_wave(days: Sequence[DayForecast], settings: dict[str, Any], elder: dict
         hit48 = drop_48 >= drop48
         if not (hit24 or hit48):
             continue
-        if hit24:
+        if hit24 and hit48:
+            drop = max(drop_24, drop_48)
+            detail = (
+                f"24 小时最高温从 {_t(days[index - 1].tmax)} 降到 {_t(today.tmax)}"
+                f"（降 {_t(drop_24)}；48 小时累计降 {_t(drop_48)}），最低 {_t(today.tmin)}"
+            )
+        elif hit24:
             drop = drop_24
-            basis = "24 小时"
-            reference = days[index - 1].tmax
+            detail = f"24 小时最高温从 {_t(days[index - 1].tmax)} 降到 {_t(today.tmax)}（降 {_t(drop_24)}），最低 {_t(today.tmin)}"
         else:
             drop = drop_48
-            basis = "48 小时"
-            reference = days[index - 2].tmax
+            detail = f"48 小时最高温从 {_t(days[index - 2].tmax)} 降到 {_t(today.tmax)}（降 {_t(drop_48)}），最低 {_t(today.tmin)}"
         severity = "danger" if drop >= danger_drop else "warn"
         out.append(
             Anomaly(
@@ -107,7 +111,7 @@ def cold_wave(days: Sequence[DayForecast], settings: dict[str, Any], elder: dict
                 title="寒潮降温",
                 severity=severity,
                 date=today.date,
-                detail=f"{basis}最高温从 {_t(reference)} 降到 {_t(today.tmax)}（降 {_t(drop)}），最低 {_t(today.tmin)}",
+                detail=detail,
                 advice="提前备好羽绒服、帽子围巾；清晨不要外出锻炼；起夜先披衣，避免骤冷骤热；有高血压/心脏病的按时测血压。",
                 evidence={"drop": drop, "tmin": today.tmin, "window_hours": 24 if hit24 else 48},
             )

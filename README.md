@@ -35,7 +35,7 @@ PYTHONPATH=src .venv/bin/python -m tianyi watch --dry-run
 
 ```bash
 PYTHONPATH=src .venv/bin/python -m tianyi --fixture examples/cold_wave_demo.json watch --reset --dry-run
-# ⚠ 12月4日 寒潮降温：24 小时最高温从 21℃ 降到 8℃（降 13℃），最低 2℃
+# ⚠ 12月4日 寒潮降温：24 小时最高温从 21℃ 降到 8℃（降 13℃；48 小时累计降 14℃），最低 2℃
 ```
 
 生成的微信文本卡示例：
