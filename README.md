@@ -148,6 +148,11 @@ cron 每 3h ──► tianyi watch ──┤
 
 脚本在 `~/.hermes/scripts/tianyi_brief.sh` / `tianyi_watch.sh`，逻辑仍在本工程（薄包装）。
 
+> 投递前提：微信通道已连接且会话就绪。若 cron 的 `last_delivery_error` 出现
+> `iLink sendmessage session not ready ... user must send the bot a message first (or re-pair)`，
+> 说明任务已执行、但消息未送达；在微信里给 bot 发一条消息（或重新配对）后，用
+> `tianyi watch --reset` 补发当前风险。`local` 副本始终保存在 `~/.hermes/cron/output/`。
+
 手动验证：
 
 ```bash
