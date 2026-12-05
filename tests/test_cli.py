@@ -5,7 +5,7 @@ import json
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from tianyi.cli import main
@@ -29,7 +29,18 @@ class CliTest(unittest.TestCase):
             raw_open_meteo_fixture(start=date.today(), pm25_pattern=[180, 120, 90, 40, 30, 25, 20]),
         )
         self.config.write_text(json.dumps({
-            "settings": {"horizon_days": 3},
+            "settings": {
+                "horizon_days": 3,
+                "seasonal_context": {
+                    "enabled": True,
+                    "label": "2026年12月 · 超强厄尔尼诺峰值期",
+                    "updated": date.today().isoformat(),
+                    "valid_until": (date.today() + timedelta(days=60)).isoformat(),
+                    "max_age_days": 60,
+                    "source": "国家气候中心 / 浙江省气候中心",
+                    "lines": ["今冬总体偏暖但寒潮偏多", "浙江12月降水偏多"],
+                },
+            },
             "elders": [{
                 "id": "elder-hz",
                 "name": "外婆",
@@ -53,6 +64,7 @@ class CliTest(unittest.TestCase):
         self.assertIn("外婆", out)
         self.assertIn("今日穿衣", out)
         self.assertIn("PM2.5", out)
+        self.assertIn("气候背景", out)
         self.assertEqual(err, "")
 
     def test_brief_out_file(self):
@@ -94,6 +106,7 @@ class CliTest(unittest.TestCase):
         self.assertEqual(code, 0, err)
         self.assertIn("外婆", out)
         self.assertIn("在线 OK", out)
+        self.assertIn("气候背景", out)
 
     def test_bad_config_exit_2(self):
         bad = self.root / "bad.json"

@@ -75,10 +75,11 @@ cron 每 3h ──► tianyi watch ──┤
 
 | 层 | 文件 | 职责 |
 |---|---|---|
-| 契约 | `model.py` | 预报、时段、异常、穿衣方案的数据结构 |
+| 契约 | `model.py` | 预报、时段、异常、穿衣方案、气候背景的数据结构 |
 | 数据源 | `providers/open_meteo.py` | 预报 + PM2.5；失败带 `reason`，空气质量失败只降级 |
 | 规则 | `rules.py` | 12 类规则，注册表模式；阈值全部可配置 |
 | 建议 | `advice.py` | 温度带穿衣表 + 慢病关键词 + 时段提醒 |
+| 气候背景 | `config.resolve_seasonal_context` | 月度/季节展望；过期自动隐藏，可按长辈覆盖 |
 | 状态 | `store.py` | 已提醒去重、按日期剪枝、原子写入 |
 | 渲染 | `render.py` | 微信文本、Markdown、手表 HTML、预警消息 |
 | 入口 | `cli.py` | `brief` / `watch` / `card` / `check` |
@@ -93,6 +94,19 @@ cron 每 3h ──► tianyi watch ──┤
     "forecast_days": 7,
     "horizon_days": 3,
     "min_severity": "warn",
+    "seasonal_context": {
+      "enabled": true,
+      "label": "2026年12月 · 超强厄尔尼诺峰值期",
+      "updated": "2026-12-02",
+      "valid_until": "2027-02-28",
+      "max_age_days": 60,
+      "source": "国家气候中心 / 浙江省气候中心",
+      "lines": [
+        "今冬总体偏暖，但寒潮偏多、冷暖起伏大；前冬冷、后冬暖。",
+        "浙江12月降水偏多2～5成，防连阴雨雪和冰冻。",
+        "暖冬是季节平均；长辈重点防冷暖急转和路滑。"
+      ]
+    },
     "rules": {
       "heat_wave": {"warn": 35, "danger": 37, "extreme": 40},
       "cold_wave": {"drop24": 8, "drop48": 10, "tmin": 4},
@@ -119,6 +133,16 @@ cron 每 3h ──► tianyi watch ──┤
 - `conditions` 支持关键词：高血压/心脏、关节/风湿、糖尿病、呼吸/哮喘/慢阻肺、骨质疏松、认知。
 - `runs_cold` 默认 `true`（长辈通用偏冷），会多给一层建议。
 - `config/elders.json` 含个人信息，已加入 `.gitignore`。
+
+### 气候背景（ENSO/季节展望）
+
+`seasonal_context` 是**月度/季节尺度**的背景提示，不替代 7 天预报。它只做三件事：说明当前气候背景、提示季节风险、给出长辈注意点。
+
+- `updated` / `valid_until` / `max_age_days`：过期或太久未更新会自动隐藏，避免把旧展望当现状；`check` 会显示不可用原因。
+- `lines`：建议 2–4 条，每条一句话，微信卡不会过长。
+- 优先级：`elders[].seasonal_context` 可覆盖全局；设为 `false` 可对某位长辈关闭。
+- 更新节奏：每月一次，来源用国家气候中心/省级气候中心月报；不要拿它预测某天是否寒潮。
+
 
 ## 规则清单
 
@@ -175,7 +199,7 @@ PYTHONPATH=src .venv/bin/python -m tianyi watch --reset   # 重放当前全部�
 ## 验证
 
 ```bash
-PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v   # 62 个测试
+PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v   # 70 个测试
 PYTHONPATH=src .venv/bin/python -m tianyi check --online           # 真实数据源冒烟
 PYTHONPATH=src .venv/bin/python -m tianyi card --out-dir out        # 生成 HTML 卡
 ```

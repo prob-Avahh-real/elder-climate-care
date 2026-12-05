@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import unittest
 from datetime import datetime
 
@@ -20,28 +21,44 @@ ELDER = {
 }
 
 
-def make_plan():
+def make_plan(seasonal: bool = True):
+    settings = copy.deepcopy(DEFAULT_SETTINGS)
+    if seasonal:
+        settings["seasonal_context"] = {
+            "enabled": True,
+            "label": "2026年12月 · 超强厄尔尼诺峰值期",
+            "updated": "2026-12-02",
+            "valid_until": "2027-02-28",
+            "max_age_days": 60,
+            "source": "国家气候中心 / 浙江省气候中心",
+            "lines": ["今冬总体偏暖但寒潮偏多", "浙江12月降水偏多"],
+        }
     today = make_day("2026-12-02", tmax=23, tmin=10, uv_max=2, pm25_max=120)
     tomorrow = make_day("2026-12-03", tmax=18, tmin=9, precip_prob=80, precip_sum=12, weather_code=63)
     days = [today, tomorrow] + [make_day(f"2026-12-{d:02d}", tmax=12, tmin=4) for d in (4, 5)]
-    anomalies = analyze(days, DEFAULT_SETTINGS, ELDER)
-    return build_plan(ELDER, days, anomalies, DEFAULT_SETTINGS, now=datetime(2026, 12, 2, 6, 30))
+    anomalies = analyze(days, settings, ELDER)
+    return build_plan(ELDER, days, anomalies, settings, now=datetime(2026, 12, 2, 6, 30))
 
 
 class TextRenderTest(unittest.TestCase):
     def test_text_has_all_sections_and_no_python_none(self):
         text = render_text(make_plan(), DEFAULT_SETTINGS)
-        for section in ("今日天气", "今日穿衣", "时段提醒", "今日留意", "明日预告", "数据：Open-Meteo"):
+        for section in ("今日天气", "今日穿衣", "时段提醒", "今日留意", "明日预告", "气候背景", "数据：Open-Meteo"):
             self.assertIn(section, text)
         self.assertNotIn("None", text)
         self.assertIn("外婆", text)
         self.assertIn("PM2.5", text)
+        self.assertIn("超强厄尔尼诺", text)
 
     def test_text_marks_upcoming_risk(self):
         text = render_text(make_plan(), DEFAULT_SETTINGS)
         self.assertIn("提前预警", text)
         self.assertIn("12月3日", text)
         self.assertIn("降雨", text)
+
+    def test_seasonal_context_can_be_absent(self):
+        text = render_text(make_plan(seasonal=False), DEFAULT_SETTINGS)
+        self.assertNotIn("气候背景", text)
 
 
 class HtmlRenderTest(unittest.TestCase):
@@ -53,6 +70,8 @@ class HtmlRenderTest(unittest.TestCase):
         self.assertIn("今日穿衣", html)
         self.assertIn("prefers-color-scheme: dark", html)
         self.assertIn("@media print", html)
+        self.assertIn("气候背景", html)
+        self.assertIn("seasonal-label", html)
 
     def test_html_escapes_elder_name(self):
         plan = make_plan()

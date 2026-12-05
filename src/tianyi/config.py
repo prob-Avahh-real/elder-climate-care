@@ -13,8 +13,11 @@ from __future__ import annotations
 import copy
 import json
 import os
+from datetime import date as date_cls, timedelta
 from pathlib import Path
 from typing import Any
+
+from .model import SeasonalContext
 
 DEFAULT_SETTINGS: dict[str, Any] = {
     "timezone": "Asia/Shanghai",
@@ -41,6 +44,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
         "diurnal_layer_gap": 8.0,
         "disclaimer": "以上为生活护理建议，慢性病用药与治疗请遵医嘱。",
     },
+    # 月度/季节气候背景（如厄尔尼诺展望）。默认关闭；开启后只做提示，
+    # 过期或超过 max_age_days 未更新会自动隐藏，避免把旧展望当现状。
+    "seasonal_context": {"enabled": False},
 }
 
 
@@ -134,3 +140,67 @@ def fixture_path() -> Path | None:
     """测试/回放：用真实 API 响应快照替代网络。"""
     env = os.environ.get("TIANYI_FIXTURE")
     return Path(env).expanduser() if env else None
+
+
+def resolve_seasonal_context(
+    elder: dict[str, Any],
+    settings: dict[str, Any],
+    today: date_cls,
+) -> tuple[SeasonalContext | None, str | None]:
+    """解析某位长辈的气候背景。
+
+    返回 (context, reason)：
+    - 未配置 / 显式关闭： (None, None)
+    - 配置有误 / 已过期：  (None, "原因")
+    - 可用：              (SeasonalContext, None)
+
+    优先级：elder.seasonal_context（可设 false 关闭） > settings.seasonal_context。
+    """
+    raw = elder.get("seasonal_context", settings.get("seasonal_context"))
+    if raw is None or raw is False:
+        return None, None
+    if not isinstance(raw, dict):
+        return None, "seasonal_context 必须是对象或 false"
+    if raw.get("enabled") is False:
+        return None, None
+
+    label = str(raw.get("label") or "").strip()
+    source = str(raw.get("source") or "").strip()
+    updated_text = str(raw.get("updated") or "").strip()
+    valid_text = str(raw.get("valid_until") or "").strip()
+    lines_raw = raw.get("lines")
+    if not label or not source or not updated_text:
+        return None, "seasonal_context 缺少 label/source/updated"
+    if not isinstance(lines_raw, list) or not lines_raw:
+        return None, "seasonal_context.lines 必须是非空数组"
+    lines: list[str] = []
+    for line in lines_raw:
+        if not isinstance(line, str) or not line.strip():
+            return None, "seasonal_context.lines 只能包含非空字符串"
+        lines.append(line.strip())
+
+    try:
+        updated = date_cls.fromisoformat(updated_text)
+        max_age = int(raw.get("max_age_days", 45))
+        valid_until = date_cls.fromisoformat(valid_text) if valid_text else updated + timedelta(days=max_age)
+    except (TypeError, ValueError):
+        return None, "seasonal_context 日期或 max_age_days 不是合法值"
+
+    age = (today - updated).days
+    if age < 0:
+        age = 0  # 来源日期可能因时区/发布日比本地晚一天
+    if today > valid_until:
+        return None, f"气候背景已过期（有效至 {valid_until.isoformat()}）"
+    if age > max_age:
+        return None, f"气候背景已 {age} 天未更新（上限 {max_age} 天）"
+
+    return (
+        SeasonalContext(
+            label=label,
+            lines=tuple(lines),
+            source=source,
+            updated=updated.isoformat(),
+            valid_until=valid_until.isoformat(),
+        ),
+        None,
+    )

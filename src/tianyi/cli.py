@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import argparse
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Sequence
 
 from .advice import build_plan
-from .config import ConfigError, fixture_path, load_config, default_state_dir
+from .config import ConfigError, fixture_path, load_config, default_state_dir, resolve_seasonal_context
 from .model import Anomaly, AdvicePlan
 from .providers import OpenMeteoProvider, ProviderError
 from .render import render_html, render_markdown, render_text, render_watch
@@ -164,6 +164,11 @@ def cmd_check(args: argparse.Namespace) -> int:
     for elder in config["elders"]:
         line = f"· {elder['name']}（{elder['id']}）{elder['city']} {elder['latitude']:.4f},{elder['longitude']:.4f}"
         print(line)
+        seasonal, reason = resolve_seasonal_context(elder, settings, date.today())
+        if seasonal:
+            print(f"  气候背景：{seasonal.label}（更新 {seasonal.updated}，有效至 {seasonal.valid_until}）")
+        elif reason:
+            print(f"  气候背景：不可用 — {reason}")
     if args.online:
         provider = OpenMeteoProvider(args.fixture)
         failed = 0

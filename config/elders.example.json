@@ -4,7 +4,20 @@
     "forecast_days": 7,
     "horizon_days": 3,
     "min_severity": "warn",
-    "state_retention_days": 14
+    "state_retention_days": 14,
+    "seasonal_context": {
+      "enabled": true,
+      "label": "2026年12月 · 超强厄尔尼诺峰值期",
+      "updated": "2026-12-02",
+      "valid_until": "2027-02-28",
+      "max_age_days": 60,
+      "source": "国家气候中心 / 浙江省气候中心",
+      "lines": [
+        "今冬总体偏暖，但寒潮偏多、冷暖起伏大；前冬冷、后冬暖。",
+        "浙江12月降水偏多2～5成，防连阴雨雪和冰冻。",
+        "暖冬是季节平均；长辈重点防冷暖急转和路滑。"
+      ]
+    }
   },
   "elders": [
     {

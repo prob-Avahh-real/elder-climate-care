@@ -12,6 +12,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Sequence
 
+from .config import resolve_seasonal_context
 from .model import AdvicePlan, Anomaly, DayForecast, Outfit, weather_text, wind_level
 
 CONDITION_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
@@ -261,6 +262,7 @@ def build_plan(
     day = days[0]
     tomorrow = days[1] if len(days) > 1 else None
     now = now or datetime.now()
+    seasonal, _reason = resolve_seasonal_context(elder, settings, now.date())
     return AdvicePlan(
         elder=dict(elder),
         day=day,
@@ -271,6 +273,7 @@ def build_plan(
         condition_notes=_condition_notes(elder),
         anomalies=tuple(anomalies),
         generated_at=now.strftime("%Y-%m-%d %H:%M"),
+        seasonal=seasonal,
     )
 
 

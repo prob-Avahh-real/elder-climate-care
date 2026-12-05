@@ -97,6 +97,15 @@ def render_text(plan: AdvicePlan, settings: dict | None = None) -> str:
             f"穿衣：{tomorrow_summary(plan, settings)}",
         ]
 
+    if plan.seasonal:
+        lines += [
+            "",
+            "━━ 气候背景 ━━",
+            plan.seasonal.label,
+            *[f"· {line}" for line in plan.seasonal.lines],
+            f"来源：{plan.seasonal.source} · 更新 {plan.seasonal.updated}",
+        ]
+
     if plan.condition_notes:
         lines += ["", "━━ 身体提醒 ━━", *[f"· {note}" for note in plan.condition_notes]]
 
@@ -151,6 +160,15 @@ def render_markdown(plan: AdvicePlan, settings: dict | None = None) -> str:
             "## 明日预告",
             f"**{_date_label(tm.date, tm.weekday_name)} · {weather_text(tm.weather_code)} {tm.tmin:.0f}~{tm.tmax:.0f}℃**",
             f"穿衣：{tomorrow_summary(plan, settings)}",
+        ]
+
+    if plan.seasonal:
+        lines += [
+            "",
+            "## 气候背景",
+            f"**{plan.seasonal.label}**",
+            *[f"- {line}" for line in plan.seasonal.lines],
+            f"*来源：{plan.seasonal.source}，更新 {plan.seasonal.updated}*",
         ]
 
     if plan.condition_notes:
@@ -355,6 +373,20 @@ ul { list-style: none; margin: 0; padding: 0; }
 }
 .tomorrow-box strong { font-size: 15px; }
 .tomorrow-box span { color: var(--muted); font-size: 13px; text-align: right; }
+.seasonal {
+  background: linear-gradient(180deg, #f2f7f1 0%, #fbfdf9 100%);
+}
+.seasonal-label {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.seasonal-source {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
 .notes li {
   position: relative;
   padding: 5px 0 5px 16px;
@@ -411,6 +443,7 @@ footer .meta { margin-top: 4px; opacity: .8; }
   }
   .hero { background: radial-gradient(120% 90% at 100% 0%, var(--accent-soft) 0%, transparent 58%), linear-gradient(160deg, #202621 0%, #1c211d 100%); }
   .chip, .tomorrow-box, footer { background: #262d27; }
+  .seasonal { background: #222b24; }
   .notes li { color: #d7ded6; }
 }
 @media print {
@@ -495,6 +528,18 @@ def render_html(plan: AdvicePlan, settings: dict | None = None) -> str:
         items = "".join(f"<li>{_esc(note)}</li>" for note in plan.condition_notes)
         condition_html = f'<section><h2>身体提醒</h2><ul class="notes">{items}</ul></section>'
 
+    seasonal_html = ""
+    if plan.seasonal:
+        items = "".join(f"<li>{_esc(line)}</li>" for line in plan.seasonal.lines)
+        seasonal_html = (
+            '<section class="seasonal">'
+            "<h2>气候背景</h2>"
+            f'<p class="seasonal-label">{_esc(plan.seasonal.label)}</p>'
+            f'<ul class="notes">{items}</ul>'
+            f'<p class="seasonal-source">来源：{_esc(plan.seasonal.source)} · 更新 {_esc(plan.seasonal.updated)}</p>'
+            "</section>"
+        )
+
     outfit_notes = "".join(f"<li>{_esc(note)}</li>" for note in plan.outfit.notes[:3])
     disclaimer = (settings.get("advice") or {}).get("disclaimer", "以上为生活护理建议，请遵医嘱。")
     title = f"添衣 · {plan.name}的护理卡"
@@ -534,6 +579,7 @@ def render_html(plan: AdvicePlan, settings: dict | None = None) -> str:
   </section>
   {upcoming_html}
   {tomorrow_html}
+  {seasonal_html}
   {condition_html}
   <section>
     <h2>穿衣小提示</h2>

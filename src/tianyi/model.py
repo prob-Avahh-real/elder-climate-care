@@ -103,6 +103,17 @@ class Outfit:
 
 
 @dataclass(frozen=True)
+class SeasonalContext:
+    """月度/季节尺度的气候背景，只做提示，不替代逐日预报。"""
+
+    label: str
+    lines: tuple[str, ...]
+    source: str
+    updated: str
+    valid_until: str
+
+
+@dataclass(frozen=True)
 class AdvicePlan:
     """一位长辈某一天完整的护理计划。"""
 
@@ -115,6 +126,7 @@ class AdvicePlan:
     condition_notes: tuple[str, ...]
     anomalies: tuple[Anomaly, ...]
     generated_at: str
+    seasonal: SeasonalContext | None = None
 
     @property
     def place_line(self) -> str:

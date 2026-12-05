@@ -26,6 +26,26 @@ filter_horizon + filter_severity
       └──► store.filter_new ──► render_watch ──► cron 每 3 小时（无新则空输出）
 ```
 
+## 气候背景（seasonal_context）
+
+月/季尺度的 ENSO 或气候中心展望，和 7 天预报是两条线：
+
+```text
+settings.seasonal_context / elder.seasonal_context
+        │  resolve_seasonal_context(elder, settings, today)
+        │  校验 enabled / lines / updated / valid_until / max_age_days
+        ▼
+SeasonalContext ─► AdvicePlan.seasonal ─► 文本/Markdown/HTML 的「气候背景」区块
+```
+
+约束：
+
+- 只做背景提示，不参与规则判断，也不改变穿衣算法；
+- `updated` 超过 `max_age_days` 或今天晚于 `valid_until` → 自动隐藏，并在 `check` 输出原因；
+- 每位长辈可覆盖全局配置（例如异地气候），`false` 表示关闭；
+- 更新是人工月度动作：从国家气候中心/省级气候中心月报摘 2–4 条，写清 `source` 与有效期；
+- 不把「暖冬」写成「没有寒潮」：背景是概率，具体降温仍由 `rules.py` 的逐日预报抓。
+
 ## 扩展：新增一种异常
 
 以「花粉过敏」为例：
@@ -94,6 +114,7 @@ class MyProvider:
 - 建议：高温/严寒/温差/降雨/空气/慢病关键词；
 - 渲染：文本分块、HTML 转义、窄屏媒体查询、预警静默；
 - 状态：去重、升级、剪枝、损坏恢复；
+- 气候背景：有效/过期/超龄/关闭/按长辈覆盖；
 - CLI：fixture 回放 `brief/watch/card/check`，含退出码与二次静默；
 - 真实数据：抓取一份 Open-Meteo 快照放 `tests/fixtures/`，防止解析回归。
 
